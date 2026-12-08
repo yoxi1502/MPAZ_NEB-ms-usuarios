@@ -1,6 +1,7 @@
 package com.mpazneb.usuarios.controller;
 
 import com.mpazneb.usuarios.dto.ActualizarUsuarioRequest;
+import com.mpazneb.usuarios.dto.PerfilRequest;
 import com.mpazneb.usuarios.dto.UsuarioRequest;
 import com.mpazneb.usuarios.dto.UsuarioResponse;
 import com.mpazneb.usuarios.service.UsuarioService;
@@ -19,13 +20,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Administración de cuentas del equipo pedagógico.
+ * Cuentas del equipo pedagógico.
  *
+ * Pantalla "Gestión de cuentas" (perfil Administrador):
  * GET    /api/usuarios        lista
  * GET    /api/usuarios/{id}   una cuenta
  * POST   /api/usuarios        crea (la clave se guarda cifrada)
  * PUT    /api/usuarios/{id}   edita alias, perfil, estado y opcionalmente la clave
- * DELETE /api/usuarios/{id}   elimina
+ * DELETE /api/usuarios/{id}   elimina (409 si es el último administrador activo)
+ *
+ * Pantalla "Mi perfil" (cualquier perfil):
+ * PUT    /api/usuarios/{id}/perfil   cambia el nombre y, con la clave actual, la contraseña
  */
 @RestController
 @RequestMapping("/api/usuarios")
@@ -54,6 +59,12 @@ public class UsuarioController {
     public UsuarioResponse actualizar(@PathVariable Long id,
                                       @Valid @RequestBody ActualizarUsuarioRequest request) {
         return service.actualizar(id, request);
+    }
+
+    @PutMapping("/{id}/perfil")
+    public UsuarioResponse actualizarPerfil(@PathVariable Long id,
+                                           @Valid @RequestBody PerfilRequest request) {
+        return service.actualizarPerfil(id, request);
     }
 
     @DeleteMapping("/{id}")

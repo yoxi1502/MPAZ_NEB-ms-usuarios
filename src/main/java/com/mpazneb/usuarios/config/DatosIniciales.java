@@ -11,7 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Si la tabla está vacía crea las 2 cuentas ficticias de la demostración.
+ * Crea las 3 cuentas ficticias de la demostración (una por perfil) si todavía no existen.
  * Las claves se guardan cifradas con BCrypt, igual que una cuenta nueva.
  */
 @Component
@@ -24,13 +24,13 @@ public class DatosIniciales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (repository.count() > 0) {
-            return;
-        }
-        repository.saveAll(List.of(
-                crear("Asistente Aula A", "asistente@mpaz.cl", "Asistente123", PerfilUsuario.ASISTENTE),
-                crear("Docente UTP", "utp@mpaz.cl", "Docente123", PerfilUsuario.DOCENTE_UTP)
-        ));
+        List.of(
+                crear("Administrador MPAZ", "admin@mpaz.cl", "Admin123", PerfilUsuario.ADMINISTRADOR),
+                crear("Docente UTP", "utp@mpaz.cl", "Docente123", PerfilUsuario.DOCENTE_UTP),
+                crear("Asistente Aula A", "asistente@mpaz.cl", "Asistente123", PerfilUsuario.ASISTENTE)
+        ).stream()
+                .filter(cuenta -> !repository.existsByCorreoIgnoreCase(cuenta.getCorreo()))
+                .forEach(repository::save);
     }
 
     private Usuario crear(String alias, String correo, String clave, PerfilUsuario perfil) {

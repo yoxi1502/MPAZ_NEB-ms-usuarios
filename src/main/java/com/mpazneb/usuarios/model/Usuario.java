@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -38,7 +40,9 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String claveHash;
 
+    // Se guarda como texto (VARCHAR) para poder agregar perfiles sin cambiar la tabla
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private PerfilUsuario perfil;
 
@@ -49,6 +53,12 @@ public class Usuario {
     private Instant creadoEn;
 
     private Instant ultimoAcceso;
+
+    // Recuperación de contraseña: el código se guarda cifrado y vence a los 15 minutos
+    @Column(length = 100)
+    private String codigoRecuperacionHash;
+
+    private Instant codigoRecuperacionVence;
 
     @PrePersist
     void alCrear() {
