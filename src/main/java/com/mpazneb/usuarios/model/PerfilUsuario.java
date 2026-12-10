@@ -1,7 +1,11 @@
 package com.mpazneb.usuarios.model;
 
-/** Perfiles del equipo pedagógico con acceso protegido. */
+/**
+ * Perfiles con cuenta protegida. El cuarto rol de la app, el estudiante,
+ * no tiene cuenta: entra con el código de sesión que genera la asistente.
+ */
 public enum PerfilUsuario {
-    ASISTENTE,
-    DOCENTE_UTP
+    ADMINISTRADOR,
+    DOCENTE_UTP,
+    ASISTENTE
 }
